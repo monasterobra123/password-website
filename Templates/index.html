@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Password Tool</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(to right, #0f172a, #1e293b);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 30px;
+            border-radius: 16px;
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(59,130,246,0.6);
+        }
+
+        .weak { color: #ff4d4d; }
+        .moderate { color: #ffb84d; }
+        .strong { color: #4dff88; }
+
+        .bar {
+            width: 100%;
+            height: 10px;
+            background: #334155;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .fill {
+            height: 10px;
+            border-radius: 5px;
+        }
+
+        .weak-bar { background: red; width: 33%; }
+        .moderate-bar { background: orange; width: 66%; }
+        .strong-bar { background: lightgreen; width: 100%; }
+
+        hr {
+            margin: 20px 0;
+            border: 0.5px solid #334155;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔐 Password Tool</h1>
+    <p style="color:#94a3b8;">Analyze and generate secure passwords</p>
+
+    <!-- CHECK PASSWORD -->
+    <form method="POST">
+        <input type="text" name="password" placeholder="Enter password" required>
+        <br>
+        <button type="submit">Check Strength</button>
+    </form>
+
+    {% if result %}
+        <div class="result">
+
+            <h3 class="
+                {% if result.strength == 'Weak' %}weak
+                {% elif result.strength == 'Moderate' %}moderate
+                {% else %}strong
+                {% endif %}
+            ">
+                Strength: {{ result.strength }}
+            </h3>
+
+            <div class="bar">
+                <div class="fill 
+                    {% if result.strength == 'Weak' %}weak-bar
+                    {% elif result.strength == 'Moderate' %}moderate-bar
+                    {% else %}strong-bar
+                    {% endif %}
+                "></div>
+            </div>
+
+            <p>🕒 Time to crack: {{ result.crack_time }}</p>
+
+            {% if result.breach_count > 0 %}
+                <p style="color: red;">
+                    ⚠️ Found in {{ result.breach_count }} data breaches!
+                </p>
+            {% else %}
+                <p style="color: lightgreen;">
+                    ✅ Not found in known breaches
+                </p>
+            {% endif %}
+
+            <ul>
+                {% for item in result.feedback %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <!-- GENERATE PASSWORD -->
+    <h2>Generate Password</h2>
+
+    <form method="POST">
+        <input type="number" name="length" placeholder="Length" required>
+        <br>
+        <button type="submit">Generate</button>
+    </form>
+
+    {% if generated %}
+        <div class="result">
+            <h3>Generated Password:</h3>
+            <p id="generatedPassword">{{ generated }}</p>
+            <button onclick="copyPassword()">Copy</button>
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+function copyPassword() {
+    const text = document.getElementById("generatedPassword").innerText;
+    navigator.clipboard.writeText(text);
+    alert("Password copied!");
+}
+</script>
+
+</body>
+</html>
